@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Animation montages AOP</title>
+<meta name="claude:search" content="Animation en boucle, sans aucun réglage, qui présente l'un après l'autre les montages à amplificateur opérationnel : suiveur, inverseur, non inverseur, sommateur, intégrateur, dérivateur, sans contre-réaction, comparateurs à un et deux seuils. Chaque schéma se dessine, puis les courbes d'entrée et de sortie défilent sur un oscilloscope, avec la relation et une légende. Fond jaune, format vertical ou horizontal selon l'écran.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#191813;--field:#ffc91f;--sheet:#fff;--c1:#cf2412;--c2:#7a35c4;--c3:#1450d2}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--field);color:var(--ink);font:500 40px/1.3 Barlow,"Segoe UI",sans-serif;overflow:hidden}
+#st{position:absolute;left:50%;top:50%;width:1080px;height:1920px;padding:64px 70px 56px;display:grid;gap:26px;grid-template:auto auto 790px 520px 1fr/minmax(0,1fr);grid-template-areas:"hd" "tt" "sc" "os" "cp"}
+#st.wide{width:1920px;height:1080px;padding:44px 64px 40px;gap:22px 30px;grid-template:auto auto minmax(0,1fr) 120px/minmax(0,1fr) minmax(0,1fr);grid-template-areas:"hd hd" "tt tt" "sc os" "cp cp"}
+#hd{grid-area:hd;display:flex;justify-content:space-between;font-size:32px;font-weight:600}
+#tt{grid-area:tt;height:170px}.wide #tt{height:auto;display:flex;align-items:center;gap:28px}
+.chip{display:inline-block;background:var(--ink);color:var(--field);border-radius:10px;padding:5px 18px;font-size:32px;font-weight:600}
+h1{font:700 88px/1.15 "Barlow Semi Condensed",Barlow,sans-serif;white-space:nowrap;margin-top:12px}.wide h1{margin:0;font-size:80px}
+h1 b{display:inline-block;background:var(--ink);color:#fff;border-radius:14px;padding:0 20px;font-weight:700}
+.card{background:var(--sheet);border:4px solid var(--ink);border-radius:26px;overflow:hidden}
+#sc{grid-area:sc;display:flex;flex-direction:column}#sc svg{flex:1;min-height:0;width:100%}
+#rel{height:180px;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:600;white-space:nowrap;border-top:4px solid var(--ink)}.wide #rel{height:165px;font-size:56px}
+#rel.s{font-size:50px}#rel>div{white-space:nowrap}
+.f{margin-inline:10px;display:inline-flex;flex-direction:column;text-align:center;line-height:1.15;vertical-align:middle}.f>span:first-child{border-bottom:5px solid;padding:0 8px 4px}.f>span+span{padding:4px 8px 0}
+sub{font-size:.68em;line-height:0}
+.c1{color:var(--c1)}.c2{color:var(--c2)}.c3{color:var(--c3)}
+#os{grid-area:os;background:#0f1b1d;--c1:#ff8370;--c2:#cfa8ff;--c3:#6fb6ff}#os svg{width:100%;height:100%;display:block}
+#cp{grid-area:cp;display:flex;align-items:center;justify-content:center;text-align:center}
+#cp span{background:var(--ink);color:#fff;border-radius:18px;padding:14px 32px;font-size:44px;line-height:1.25;font-weight:600;max-width:940px;text-wrap:balance}.wide #cp span{max-width:1700px;font-size:40px}
+#cp .c1{all:unset;color:#ff8370}#cp .c3{all:unset;color:#8cc4ff}#cp .c2{all:unset;color:#cfa8ff}
+#pb{position:fixed;left:0;bottom:0;height:10px;background:var(--ink);width:100%;transform-origin:0 0}
+svg .wire,svg .body{stroke:currentColor;stroke-width:3;fill:none;stroke-linejoin:round;stroke-linecap:round}svg .body{fill:#fff}
+#sch{font:600 21px Barlow,sans-serif}#sch text,#os text{fill:currentColor}
+#big{grid-column:1/-1;grid-row:3/5;display:none;min-height:0}.wide #big{grid-row:3/4}
+#st.full:not(.wide) h1{font-size:72px;line-height:1.4}.full #big{display:block}.full #sc,.full #os{display:none}
+#big ul{list-style:none;padding:0 36px;height:100%;display:grid;grid-auto-rows:1fr}.wide #big ul{grid-template:repeat(5,1fr)/1fr 1fr;grid-auto-flow:column;column-gap:60px}
+#big li{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #d9d5c6;font-size:42px;font-weight:600}.wide #big li{font-size:34px}
+#big li div{white-space:nowrap;font-size:.86em}#big svg{width:100%;height:100%}
+</style></head><body>
+<div id="st"><div id="hd"><span>Montages à ampli op</span><span id="nb"></span></div><div id="tt"></div>
+<div class="card" id="sc"><svg id="sch" viewBox="28 -10 550 355" role="img" aria-label="Schéma du montage"></svg><div id="rel"><div></div></div></div>
+<div class="card" id="os"><svg viewBox="0 0 940 520" role="img" aria-label="Courbes d'entrée et de sortie"></svg></div>
+<div class="card" id="big"></div><div id="cp"><span></span></div></div><div id="pb"></div>
+<script>
+{
+const $=i=>document.getElementById(i),PI2=2*Math.PI;let iec=false;
+/* ---------- écriture ---------- */
+const cls=s=>s.replace(/v_(e|1|2|s)(?![a-z])/g,(m,x)=>`<span class="${{e:'c1',1:'c1',2:'c2',s:'c3'}[x]}">${m}</span>`);
+const h=s=>cls(s).replace(/_(\w+|[+−])/g,'<sub>$1</sub>');
+const fr=(a,b)=>`<span class="f"><span>${a}</span><span>${b}</span></span>`;
+const sv=s=>s.replace(/_(\w+)/g,'<tspan dy="5" font-size=".72em">$1</tspan><tspan dy="-5">\u200b</tspan>');
+const n=(v,d=3)=>{const x=+v.toPrecision(d);return (Object.is(x,-0)?0:x).toLocaleString('fr-FR',{maximumFractionDigits:6}).replace('-','−')};
+const eng=(v,u)=>{const a=Math.abs(v);if(a<1e-12)return '0 '+u;const [m,p]=a>=1e6?[1e6,'M']:a>=1e3?[1e3,'k']:a>=1?[1,'']:a>=.999e-3?[1e-3,'m']:a>=.999e-6?[1e-6,'µ']:[1e-9,'n'];return n(v/m)+' '+p+u};
+const volt=v=>Math.abs(v)<1e-7?'0 V':Math.abs(v)<.01?eng(v,'V'):n(Math.round(v*1000)/1000)+' V';
+/* ---------- paramètres ---------- */
+const dec=(b,lo,hi)=>{const o=[];for(let e=lo;e<hi;e++)for(const x of b)o.push(+(x*10**e).toPrecision(3));o.push(10**hi);return o};
+const E12=[1,1.2,1.5,1.8,2.2,2.7,3.3,3.9,4.7,5.6,6.8,8.2],E6=[1,1.5,2.2,3.3,4.7,6.8];
+const L={R:dec(E12,3,6),r:dec(E12,1,4),C:dec(E6,-9,-6),A:dec([1,2,5],1,6),e:dec([1,2,5],-5,1),o:[...dec([1,2,5],-5,0).map(x=>-x).reverse(),0,...dec([1,2,5],-5,0)],f:[...dec([1,1.2,1.5,2,2.5,3,4,5,6,8],1,4),12000,15000,20000]};
+const PA={Ad:['A_d','A'],Ee:['Amplitude','e'],oe:['Composante continue','o'],R1:['R_1','R'],R2:['R_2','R'],R:['R','R'],C:['C','C'],r:['r','r'],Rg:['R_g','R'],Ru:['R_u','R'],Vref:['V_ref','V',-10,10,.1],Vsat:['V_sat','V',5,18,.5],
+E:['Amplitude','V',0,15,.1],f:['Fréquence','f'],off:['Composante continue','V',-10,10,.1],E2:['Amplitude de v_2','V',0,15,.1],f2:['Fréquence de v_2','f'],off2:['Composante continue de v_2','V',-10,10,.1]};
+const show=(k,v)=>PA[k][1]=='A'?v.toLocaleString('fr-FR'):'Veo'.includes(PA[k][1])?volt(v):eng(v,{R:'Ω',r:'Ω',C:'F',f:'Hz'}[PA[k][1]]);
+/* ---------- montages ---------- */
+const base={w:'sin',E:2,f:1000,off:0,Vsat:13};
+const vs='v_s',ve='v_e';
+const M={
+suiveur:{t:'Suiveur',d:{...base,E:4,Rg:10000,Ru:4700,cmp:true},p:['Rg','Ru','Vsat'],
+ rel:()=>`${h('v_s = v_e')}`,num:s=>'Gain égal à 1, quelles que soient R_g et R_u.',
+ why:'Aucun courant n’entre dans l’ampli op : R_g ne provoque aucune chute de tension. Sans suiveur, R_g et R_u formeraient un pont diviseur.',
+ reg:'Linéaire',use:'Adapter les impédances : la source n’est pas chargée, la charge est bien alimentée.',
+ try:[['Charge très faible',{Rg:47000,Ru:1000,E:4,off:0}],['Dépasser la saturation',{E:15,off:0}]]},
+inverseur:{t:'Inverseur',d:{...base,R1:10000,R2:33000},p:['R1','R2','Vsat'],
+ rel:()=>h('v_s = −')+fr(h('R_2'),h('R_1'))+h('v_e'),num:s=>`Gain : −R_2/R_1 = ${n(-s.R2/s.R1)}`,
+ why:'v_− = v_+ = 0 (masse virtuelle). Le courant v_e/R_1 traverse aussi R_2, d’où v_s = −R_2 × v_e/R_1. L’impédance d’entrée vaut R_1.',
+ reg:'Linéaire',use:'Amplifier ou atténuer en inversant le signe. Impédance d’entrée : R_1.',
+ try:[['Atténuer',{R1:22000,R2:10000,E:5,off:0}],['Écrêter la sortie',{R1:10000,R2:100000,E:2,off:0}]]},
+noninverseur:{t:'Non inverseur',d:{...base,R1:10000,R2:22000},p:['R1','R2','Vsat'],
+ rel:()=>h('v_s = ( 1 + ')+fr(h('R_2'),h('R_1'))+h(') v_e'),num:s=>`Gain : 1 + R_2/R_1 = ${n(1+s.R2/s.R1)}`,
+ why:'v_− = v_+ = v_e, et v_− est donnée par le pont diviseur R_1, R_2 alimenté par v_s. Le gain est toujours supérieur à 1.',
+ reg:'Linéaire',use:'Amplifier sans charger la source : impédance d’entrée très grande.',
+ try:[['Gain proche de 1',{R1:1000000,R2:1000,E:4,off:0}],['Écrêter la sortie',{R1:10000,R2:100000,E:2,off:0}]]},
+sommateur:{t:'Sommateur',d:{...base,w2:'tri',E2:1,f2:5000,off2:0,R1:10000,R2:10000,R:22000},p:['R1','R2','R','Vsat'],
+ rel:()=>h('v_s = − R (')+fr(h('v_1'),h('R_1'))+'+'+fr(h('v_2'),h('R_2'))+')',num:s=>`v_s = −${n(s.R/s.R1)} v_1 − ${n(s.R/s.R2)} v_2`,
+ why:'v_− = 0 : les courants v_1/R_1 et v_2/R_2 s’ajoutent au nœud d’entrée, et leur somme traverse R. Avec R_1 = R_2 = R, on obtient −(v_1 + v_2).',
+ reg:'Linéaire',use:'Mélanger des signaux, ajouter une composante continue, réaliser un convertisseur numérique-analogique.',
+ try:[['Ajouter une tension continue',{w:'sin',E:2,off:0,w2:'dc',off2:3,R1:10000,R2:10000,R:10000}],['Annuler deux signaux identiques',{w:'sin',E:3,f:1000,off:0,w2:'sin',E2:3,f2:1000,off2:0,R1:10000,R2:1000000,R:10000}],['Somme pondérée',{w:'carre',w2:'sin',E:2,E2:2,f:1000,f2:5000,off:0,off2:0,R1:10000,R2:47000,R:22000}]]},
+integrateur:{t:'Intégrateur',d:{...base,w:'carre',R:10000,C:1e-8,R2:100000,par:true},p:['R','C','R2','Vsat'],
+ rel:()=>h('v_s = −')+fr('1','RC')+h('∫ v_e dt'),
+ num:s=>`1/(RC) = ${n(1/(s.R*s.C))} s⁻¹`+(s.par?`. Avec R_2, le montage intègre si f ≫ 1/(2πR_2\u200bC) = ${eng(1/(PI2*s.R2*s.C),'Hz')}.`:'. Le condensateur est déchargé à t = 0.'),
+ why:'v_− = 0 : le courant v_e/R charge le condensateur et v_s = −u_C. Une composante continue, même faible, finit par saturer la sortie ; R_2 en parallèle sur C évite cette dérive.',
+ reg:'Linéaire',use:'Transformer un carré en triangle, filtrer, produire des rampes.',
+ try:[['Carré vers triangle',{w:'carre',E:2,off:0,f:1000,R:10000,C:1e-8,R2:100000,par:true}],['Dérive sans R_2',{w:'carre',E:2,off:.5,f:1000,R:10000,C:1e-8,par:false}],['Rampe (entrée continue)',{w:'dc',off:-1,f:1000,R:10000,C:1e-8,par:false}]]},
+derivateur:{t:'Dérivateur',d:{...base,w:'tri',R:10000,C:1e-8,r:470,ser:true},p:['R','C','r','Vsat'],
+ rel:()=>h('v_s = − RC ')+fr(h('dv_e').replace('dv<sub>e</sub>','d<span class="c1">v<sub>e</sub></span>'),'dt'),
+ num:s=>`RC = ${eng(s.R*s.C,'s')}`+(s.ser?`. Avec r, le montage dérive si f ≪ 1/(2πrC) = ${eng(1/(PI2*s.r*s.C),'Hz')}.`:'.'),
+ why:'v_− = 0 : le courant C dv_e/dt traverse R. Le gain croît avec la fréquence, donc le bruit est amplifié ; r en série avec C limite ce gain à R/r.',
+ reg:'Linéaire',use:'Transformer un triangle en carré, détecter des fronts.',
+ try:[['Triangle vers carré',{w:'tri',E:2,off:0,f:1000,R:10000,C:1e-8,ser:true,r:470}],['Impulsions sur un carré',{w:'carre',E:2,off:0,f:1000,R:10000,C:1e-8,ser:true,r:2200}]]},
+boucleouverte:{t:'Sans contre-réaction',d:{...base,Ee:1,oe:0,Ad:100000},p:['Ad','Vsat'],
+ rel:()=>h('v_s = A_d (v_+ − v_−)'),num:s=>`Ici v_+ − v_− = v_e. La sortie n’est linéaire que si |v_e| < V_sat/A_d = ${volt(s.Vsat/s.Ad)}.`,
+ why:'Le gain différentiel A_d est énorme : une centaine de microvolts suffit à saturer la sortie. On ne peut pas amplifier ainsi un signal ordinaire. Une contre-réaction (liaison de la sortie vers l’entrée −) impose v_+ = v_− et fixe un gain stable.',
+ reg:'Saturé, sauf si |v_e| < V_sat/A_d',use:'Comprendre pourquoi il faut une contre-réaction ; c’est le principe du comparateur.',
+ try:[['Signal ordinaire : saturation',{w:'sin',Ee:1,oe:0,Ad:100000}],['Rester en zone linéaire',{w:'sin',Ee:.0001,oe:0,Ad:100000}],['Caractéristique v_s = f(v_e)',{w:'tri',Ee:.0005,oe:0,Ad:100000,xy:true}],['Décalage de 1 mV',{w:'sin',Ee:.0001,oe:.001,Ad:100000}]]},
+comparateur1:{t:'Comparateur 1 seuil',d:{...base,E:5,Vref:2,inv:false},p:['Vref','Vsat'],
+ rel:s=>h(s.inv?'v_e < V_ref : v_s = +V_sat':'v_e > V_ref : v_s = +V_sat'),num:s=>`Seuil de basculement : ${volt(s.Vref)}. ${s.inv?'v_e > V_ref':'v_e < V_ref'} donne v_s = −V_sat.`,
+ why:'Pas de réaction sur l’entrée − : l’ampli op ne quitte pas la saturation. Le signe de v_+ − v_− fixe la sortie.',
+ reg:'Saturé, sans réaction',use:'Détecter le passage d’une tension par un seuil, mettre en forme un signal.',
+ try:[['Rapport cyclique 50 %',{w:'tri',E:5,off:0,Vref:0}],['Seuil jamais atteint',{E:3,off:0,Vref:5}]]},
+comparateur2:{t:'Comparateur 2 seuils',d:{...base,E:6,Vref:0,R1:10000,R2:33000,inv:true},p:['R1','R2','Vref','Vsat'],
+ num:s=>{const [b,H]=seuils(s);return `V_B = ${volt(b)}, V_H = ${volt(H)}, largeur du cycle : ${volt(H-b)}`},
+ why:'R_2 ramène la sortie sur l’entrée + : le seuil dépend de l’état de v_s. Entre les deux seuils, la sortie garde son état (hystérésis). Passez en XY pour voir le cycle.',
+ reg:'Saturé, réaction positive',use:'Comparer un signal bruité sans rebonds (trigger de Schmitt), réaliser un oscillateur.',
+ try:[['Cycle en XY',{E:6,off:0,Vref:0,xy:true}],['Seuils jamais atteints',{E:2,off:0,Vref:0,R1:10000,R2:33000}],['Cycle décalé',{Vref:3,E:8,off:0,xy:true}]]}
+};
+const seuils=s=>{if(s.inv){const k=s.R1+s.R2;return[(s.R2*s.Vref-s.R1*s.Vsat)/k,(s.R2*s.Vref+s.R1*s.Vsat)/k]}const a=s.R1/s.R2;return[s.Vref*(1+a)-a*s.Vsat,s.Vref*(1+a)+a*s.Vsat]};
+M.comparateur2.rel=s=>'V<sub>H</sub>, V<sub>B</sub> = '+(s.inv?fr(h('R_2 V_ref ± R_1 V_sat'),h('R_1 + R_2')):h('V_ref(1 +')+fr(h('R_1'),h('R_2'))+') ± '+fr(h('R_1'),h('R_2'))+h('V_sat'));
+/* ---------- calcul ---------- */
+const wave=(w,E,f,o,t)=>{if(w=='dc')return o;let p=t*f;p=p-Math.floor(p+1e-9);if(p<0)p=0;return o+E*(w=='sin'?Math.sin(PI2*p):w=='carre'?(p<.5-1e-9?1:-1):p<.25?4*p:p<.75?2-4*p:4*p-4)};
+const clamp=(x,m)=>Math.max(-m,Math.min(m,x));
+/* pas élémentaire : état = tension aux bornes de C ; renvoie [nouvel état, v_s] */
+const stepI=(s,u,e,dt)=>{const g=s.par?1/s.R2:0,S=s.Vsat;let vo=clamp(-u,S);const sat=Math.abs(u)>S;
+ const a=(sat?1/s.R:0)+g,b=(e-(sat?vo:0))/s.R;const u1=a?b/a+(u-b/a)*Math.exp(-a*dt/s.C):u+b*dt/s.C;return[u1,clamp(-u1,S)]};
+const stepD=(s,u,e,dt)=>{const r=s.ser?s.r:.01,S=s.Vsat;let u1=u+(e-u)*(1-Math.exp(-dt/(r*s.C)));let v=-s.R*s.C*(u1-u)/dt;
+ if(Math.abs(v)>S){v=Math.sign(v)*S;u1=u+(e-v-u)*(1-Math.exp(-dt/((r+s.R)*s.C)))}return[u1,v]};
+function periodic(s,step){const N=4000,T=1/s.f,dt=T/N,e=Array.from({length:N},(_,i)=>wave(s.w,s.E,s.f,s.off,(i+.5)*dt));
+ const run=(u,out)=>{for(let i=0;i<N;i++){const q=step(s,u,e[i],dt);u=q[0];if(out)out[i]=q[1]}return u};
+ let lo=-60,hi=60;for(let k=0;k<36;k++){const m=(lo+hi)/2;run(m)>m?lo=m:hi=m}
+ const out=new Float64Array(N);run((lo+hi)/2,out);return t=>out[Math.min(N-1,Math.floor(((t*s.f+1e-9)%1)*N))]}
+function sim(c,s,win,N=4000){const t=[],a=[],b=[],o=[],dt=win/N,S=s.Vsat;let u=0,st=S,P=null;if(c=='boucleouverte')s={...s,E:s.Ee,off:s.oe};
+ if(c=='integrateur'&&s.par)P=periodic(s,stepI);if(c=='derivateur')P=periodic(s,stepD);
+ const [vb,vh]=c=='comparateur2'?seuils(s):[0,0];
+ const flip=e=>{if(e>vh)st=s.inv?-S:S;else if(e<vb)st=s.inv?S:-S};
+ if(c=='comparateur2')for(let i=-4000;i<0;i++)flip(wave(s.w,s.E,s.f,s.off,(i/2000)/s.f));
+ for(let i=0;i<=N;i++){const T=i*dt,e=wave(s.w,s.E,s.f,s.off,T);let v,x;
+  if(c=='suiveur'){v=clamp(e,S);x=e*s.Ru/(s.Ru+s.Rg)}
+  else if(c=='inverseur')v=clamp(-e*s.R2/s.R1,S);
+  else if(c=='noninverseur')v=clamp(e*(1+s.R2/s.R1),S);
+  else if(c=='sommateur'){x=wave(s.w2,s.E2,s.f2,s.off2,T);v=clamp(-s.R*(e/s.R1+x/s.R2),S)}
+  else if(c=='boucleouverte')v=clamp(s.Ad*e,S);
+  else if(P)v=P(T);
+  else if(c=='integrateur'){v=clamp(-u,S);u=stepI(s,u,wave(s.w,s.E,s.f,s.off,T+dt/2),dt)[0]}
+  else if(c=='comparateur1')v=(e>s.Vref)!=s.inv?S:-S;
+  else{flip(e);v=st}
+  t.push(T);a.push(e);b.push(x);o.push(v)}
+ return{t,a,b,o}}
+/* ---------- schéma ---------- */
+const w=(...p)=>`<path class="wire" d="M${p.join('L')}"/>`,dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="4.5" fill="currentColor"/>`;
+const gnd=(x,y)=>`<path class="wire" d="M${x} ${y}v8M${x-13} ${y+8}h26M${x-8} ${y+14}h16M${x-3} ${y+20}h6"/>`;
+let lit=false;const lab=(k,s)=>sv(PA[k][0])+(lit?'':' = '+show(k,s[k]));
+const part=(k,b)=>`<g class="part" data-k="${k}">${b}</g>`;
+const txt=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const Rh=(k,x,y,s,dy=-17,hw=28)=>part(k,`<rect class="body" x="${x-hw}" y="${y-10}" width="${2*hw}" height="20"/>`+txt(x,y+dy,lab(k,s)));
+const Rv=(k,x,y,s,left=true)=>part(k,`<rect class="body" x="${x-10}" y="${y-22}" width="20" height="44"/>`+txt(x+(left?-18:18),y+7,lab(k,s),left?'end':'start'));
+const Ch=(x,y,s,dy=-22)=>part('C',`<rect class="body" style="stroke:none" x="${x-6}" y="${y-16}" width="12" height="32"/><path class="wire" d="M${x-6} ${y-16}v32M${x+6} ${y-16}v32"/>`+txt(x,y+dy,lab('C',s)));
+const src=(x,y,s,left)=>part('Vref',`<circle class="body" cx="${x}" cy="${y}" r="17"/><path class="wire" d="M${x} ${y+17}V${y-17}M${x-27} ${y+16}V${y-16}m-5 8l5-8 5 8"/>`+txt(x+(left?-24:24),y+7,lab('Vref',s),left?'end':'start'));
+const amp=top=>(iec?`<rect class="body" x="300" y="128" width="92" height="104"/><path class="wire" d="M338 139l13 8-13 8z"/>`+txt(373,155,'∞'):`<path class="body" d="M300 120L392 180L300 240Z"/>`)+
+ txt(314,162,top)+txt(314,212,top=='+'?'−':'+');
+const arrow=(x,y,c,l,left)=>`<g class="${c}"><circle cx="${x}" cy="${y}" r="5" fill="currentColor"/><path class="wire" d="M${x} 312V${y+14}m-6 11l6-11 6 11"/>${txt(x+(left?-10:10),(y+330)/2,sv(l),left?'end':'start')}</g>`+gnd(x,316);
+const out=()=>w('392 180','522 180')+arrow(522,180,'c3','v_s');
+const fbTop=y=>w('440 180',`440 ${y}`,`250 ${y}`,'250 155')+dot(440,180)+dot(250,155);
+const plusG=()=>w('300 205','276 205','276 250')+gnd(276,250);
+const DR={
+suiveur:s=>w('60 155','300 155')+w('300 205','270 205','270 262','440 262','440 180')+dot(440,180)+w('480 180','480 316')+dot(480,180)+gnd(480,316)+out()+arrow(60,155,'c1','v_e')+Rh('Rg',165,155,s)+Rv('Ru',480,288,s)+amp('+'),
+inverseur:s=>w('60 155','300 155')+fbTop(65)+plusG()+out()+arrow(60,155,'c1','v_e')+Rh('R1',160,155,s)+Rh('R2',345,65,s)+amp('−'),
+noninverseur:s=>w('60 155','300 155')+w('300 205','260 205','260 316')+gnd(260,316)+w('260 252','440 252','440 180')+dot(260,252)+dot(440,180)+out()+arrow(60,155,'c1','v_e')+Rh('R2',350,252,s,32)+Rv('R1',260,288,s)+amp('+'),
+sommateur:s=>w('60 90','250 90','250 155')+w('115 155','300 155')+w('440 180','440 32','250 32','250 90')+dot(250,90)+dot(440,180)+dot(250,155)+plusG()+out()+arrow(60,90,'c1','v_1')+arrow(115,155,'c2','v_2')+Rh('R1',165,90,s)+Rh('R2',187,155,s)+Rh('R',345,32,s)+amp('−'),
+integrateur:s=>w('60 155','300 155')+fbTop(94)+(s.par?w('250 94','250 32','440 32','440 94')+dot(250,94)+dot(440,94)+Rh('R2',345,32,s):'')+plusG()+out()+arrow(60,155,'c1','v_e')+Rh('R',160,155,s)+Ch(345,94,s)+amp('−'),
+derivateur:s=>w('60 155','300 155')+fbTop(65)+plusG()+out()+arrow(60,155,'c1','v_e')+(s.ser?Rh('r',115,155,s,-17,24)+Ch(200,155,s,36):Ch(160,155,s))+Rh('R',345,65,s)+amp('−'),
+boucleouverte:s=>w('60 155','300 155')+w('300 205','262 205','262 250')+gnd(262,250)+out()+arrow(60,155,'c1','v_e')+(lit?'':part('Ad',txt(346,262,lab('Ad',s))))+amp('+'),
+comparateur1:s=>w('60 155','300 155')+w('300 205','240 205','240 316')+gnd(240,316)+src(240,268,s)+out()+arrow(60,155,'c1','v_e')+amp(s.inv?'−':'+'),
+comparateur2:s=>s.inv?w('60 155','300 155')+w('300 205','262 205','262 252')+w('440 180','440 252','130 252','130 316')+dot(262,252)+dot(440,180)+gnd(130,316)+out()+arrow(60,155,'c1','v_e')+Rh('R1',197,252,s,-17)+Rh('R2',350,252,s,32)+src(130,290,s)+amp('−')
+ :w('60 155','300 155')+fbTop(65)+w('300 205','240 205','240 316')+gnd(240,316)+src(240,268,s)+out()+arrow(60,155,'c1','v_e')+Rh('R1',160,155,s)+Rh('R2',345,65,s)+amp('+')
+};
+
+/* ---------- scénario ---------- */
+const A='Avec contre-réaction';
+const SC=[{k:'intro',d:6,tag:'L’essentiel',h:['Un composant,','neuf montages'],cp:['L’ampli op amplifie la différence entre ses deux entrées.','Tout dépend ensuite de ce qu’on branche autour.']},
+{k:'suiveur',tag:A,h:['Le','suiveur'],cp:['La sortie est reliée directement à l’entrée −.','v_s recopie v_e : le gain vaut 1.','La source n’est pas chargée : on adapte les impédances.']},
+{k:'inverseur',tag:A,h:['L’','inverseur'],cp:['Le signal arrive par R_1 sur l’entrée −.','La sortie est amplifiée et de signe opposé.','Ici, R_2/R_1 = 3,3 : le gain vaut −3,3.']},
+{k:'noninverseur',tag:A,h:['Le','non inverseur'],cp:['Le signal arrive cette fois sur l’entrée +.','La sortie est amplifiée, sans changer de signe.','Ici, le gain vaut 1 + 22/10 = 3,2.']},
+{k:'sommateur',tag:A,h:['Le','sommateur'],cp:['Deux signaux arrivent sur la même entrée −.','Leurs courants s’ajoutent dans R.','La sortie est la somme, amplifiée et inversée.']},
+{k:'integrateur',tag:A,h:['L’','intégrateur'],cp:['Un condensateur relie la sortie à l’entrée −.','Un carré en entrée donne un triangle en sortie.','R_2 évite la dérive vers la saturation.']},
+{k:'derivateur',tag:A,h:['Le','dérivateur'],cp:['Le condensateur passe du côté de l’entrée.','Un triangle en entrée donne un carré en sortie.','r limite l’amplification du bruit.']},
+{k:'boucleouverte',tag:'Boucle ouverte',h:['Sans','contre-réaction'],cp:['Plus rien ne relie la sortie à l’entrée −.','Le gain est énorme : une centaine de microvolts suffit à saturer.','La sortie ne prend que deux valeurs, +V_sat ou −V_sat.']},
+{k:'comparateur1',tag:'Boucle ouverte',h:['Comparateur','1 seuil'],cp:['On compare v_e à une tension fixe V_ref.','Au-dessus du seuil, v_s = +V_sat.','En dessous du seuil, v_s = −V_sat.']},
+{k:'comparateur2',d:14,xy:9,tag:'Réaction positive',h:['Comparateur','2 seuils'],cp:['La sortie est ramenée sur l’entrée +.','Le seuil change selon l’état de la sortie.','Entre V_B et V_H, la sortie garde son état.','En mode XY, on voit le cycle d’hystérésis.']},
+{k:'recap',d:10,tag:'Récapitulatif',h:['Neuf montages,','neuf relations'],cp:['Avec contre-réaction : v_+ = v_−, fonctionnement linéaire.','Sinon, la sortie sature à +V_sat ou −V_sat.']}];
+let T0=0;for(const s of SC){s.d||=10;s.a=T0;T0+=s.d}
+const ez=x=>{x=Math.max(0,Math.min(1,x));return 1-(1-x)**3},cl=x=>Math.max(0,Math.min(1,x)),N=1200;
+let now=null,D,mx,items,O=$('os').firstElementChild;
+/* une période de chaque signal, calculée par le même modèle que l'appli */
+const data=k=>{const s=M[k].d;return sim(k,s,1/s.f,N)};
+function build(S){const k=S.k,m=M[k];$('st').classList.toggle('full',!m);$('nb').textContent=`${SC.indexOf(S)+1} / ${SC.length}`;
+ const el=/’$/.test(S.h[0]);$('tt').innerHTML=`<span class="chip">${S.tag}</span><h1>${S.h[0]}${el?'':' '}<b>${S.h[1]}</b></h1>`;
+ if(m){$('sch').innerHTML=DR[k](m.d);$('rel').firstElementChild.innerHTML=m.rel(m.d);$('rel').className=k=='comparateur2'?'s':'';
+  const all=[...$('sch').querySelectorAll('path,rect,circle,text')],top=all.filter(e=>e.parentNode==$('sch')),i0=top.findLastIndex(e=>e.classList.contains('body'));
+  const am=top.slice(i0),rest=all.filter(e=>!am.includes(e));items=[...am,...rest];
+  for(const e of items)if(e.matches('.wire,.body')){e.setAttribute('pathLength',1)}
+  D=data(k);mx=Math.max(...D.a.map(Math.abs),...D.o.map(Math.abs));mx=[2,4,8,16].find(x=>x*.94>=mx)}
+ else if(k=='recap')$('big').innerHTML='<ul>'+Object.keys(M).map(c=>`<li><span>${M[c].t}</span><div>${M[c].rel(M[c].d)}</div></li>`).join('')+'</ul>';
+ else $('big').innerHTML=`<svg viewBox="0 0 940 1000"><g fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path id="i1" stroke="var(--c1)"/><path id="i2" stroke="var(--c2)"/><path id="i3" stroke="var(--c3)"/><path id="i0" pathLength="1" d="M330 270V730L700 500Z" stroke="var(--ink)" stroke-width="12"/></g><g font-size="80" font-weight="600" text-anchor="middle"><text x="378" y="425">−</text><text x="378" y="630">+</text></g></svg>`}
+const samp=(a,u)=>a[Math.floor((u-Math.floor(u))*N)];
+function scope(S,t){O.setAttribute('viewBox',innerWidth>innerHeight?'0 0 940 710':'0 0 940 520');const s=M[S.k].d,L=96,W=824,wd=innerWidth>innerHeight,H=wd?590:400,cy=90+H/2,B=90+H,Y=v=>cy-v/mx*H/2;let g='',o='';
+ if(S.xy&&t>S.xy){const X=v=>508+v/mx*W/2.6;g=`M${L} ${cy}H${L+W}M508 90V${B}`;const p=[],k=ez((t-S.xy)/2.2),q=Math.floor(k*N);
+  for(let i=0;i<=q;i+=2)p.push(`${X(D.a[i%N]).toFixed(1)} ${Y(D.o[i%N]).toFixed(1)}`);
+  const [b,h2]=seuils(s),i=k<1?q%N:Math.floor(((t-S.xy-2.2)*.45%1)*N);
+  o=`<path d="${g}" stroke="#7d9294" stroke-width="2"/>`+[[b,'V_B',B-20,'end',-10],[h2,'V_H',120,'start',10]].map(([v,l,y,an,dx])=>`<path d="M${X(v)} 90V${B}" stroke="var(--c1)" stroke-width="3" stroke-dasharray="10 10"/><text class="c1" x="${X(v)+dx}" y="${y}" text-anchor="${an}">${sv(l)}</text>`).join('')+
+  `<path d="M${p.join('L')}" fill="none" stroke="var(--c3)" stroke-width="8" stroke-linejoin="round"/><circle cx="${X(D.a[i])}" cy="${Y(D.o[i])}" r="15" fill="#fff"/><text class="c1" x="905" y="${cy-14}" text-anchor="end">${sv('v_e')}</text><text class="c3" x="524" y="78">${sv('v_s')}</text><text x="40" y="58" style="fill:#f1f1ee">Mode XY</text>`;
+  O.innerHTML=o;return}
+ for(let i=0;i<=8;i++)g+=`M${L+i*W/8} 90V${B}`;for(let i=0;i<=8;i++)g+=`M${L} ${90+i*H/8}H${L+W}`;
+ o=`<path d="${g}" stroke="#35494b" stroke-width="2"/><path d="M${L} ${cy}H${L+W}" stroke="#7d9294" stroke-width="3"/>`+[1,.5,0,-.5,-1].map(q=>`<text x="${L-12}" y="${Y(q*mx)+9}" text-anchor="end" font-size="26" style="fill:#c9d2d2">${q>0?'+':''}${n(q*mx)} V</text>`).join('');
+ const th=S.k=='comparateur1'?[['V_ref',s.Vref]]:S.k=='comparateur2'?seuils(s).map((v,i)=>[['V_B','V_H'][i],v]):[];
+ const kt=cl((t-3)/.6);for(const [l,v] of th)o+=`<g opacity="${kt}"><path d="M${L} ${Y(v)}H${L+W}" stroke="var(--c1)" stroke-width="3" stroke-dasharray="12 10"/><text class="c1" x="${L+W-8}" y="${Y(v)+(v<0?34:-10)}" text-anchor="end" font-size="30">${sv(l)}</text></g>`;
+ const tr=(a,c,w,t1)=>{const k=ez((t-t1)/1.4);if(k<=0)return '';const p=[],e=Math.round(600*k);for(let i=0;i<=e;i++)p.push(`${(L+i*W/600).toFixed(1)} ${Y(samp(a,i/600*2.4+t*.3)).toFixed(1)}`);
+  return `<path d="M${p.join('L')}" fill="none" stroke="var(--${c})" stroke-width="${w}" stroke-linejoin="round"/>`+(k<1?`<circle cx="${p.at(-1).split(' ')[0]}" cy="${p.at(-1).split(' ')[1]}" r="11" fill="var(--${c})"/>`:'')};
+ const two=S.k=='sommateur',same=S.k=='suiveur';
+ o+=tr(D.a,'c1',same?16:7,2.6)+(two?tr(D.b,'c2',5,3):'')+tr(D.o,'c3',7,4);
+ const lg=two?[['v_1','c1'],['v_2','c2'],['v_s','c3']]:[['v_e','c1'],['v_s','c3']];
+ o+=lg.map(([l,c],i)=>`<path d="M${L+i*150} 48h46" stroke="var(--${c})" stroke-width="8"/><text class="${c}" x="${L+58+i*150}" y="58">${sv(l)}</text>`).join('');
+ O.innerHTML=o}
+function frame(T){T=((T%T0)+T0)%T0;const S=SC.findLast(s=>T>=s.a),t=T-S.a;if(S!=now){now=S;build(S)}
+ const inn=ez(t/.6),out=cl((S.d-t)/.35);$('tt').style.cssText=`opacity:${inn*out};transform:translateX(${(1-inn)*-60}px)`;
+ const c=M[S.k];
+ for(const [id,d] of [['sc',.15],['os',.35],['big',.15]]){const k=ez((t-d)/.6);$(id).style.opacity=k*out;$(id).style.transform=`translateY(${(1-k)*50}px)`}
+ if(c){const q=items.length;items.forEach((e,i)=>{const k=cl((t-.5-i/q*2.1)/.5);if(e.hasAttribute('pathLength')){e.style.strokeDasharray=k<1?'1 1':'none';e.style.strokeDashoffset=1-k;e.style.opacity=k>0?1:0}else e.style.opacity=k});
+  const r=$('rel').firstElementChild,k=ez((t-2.4)/.6);r.style.cssText=`opacity:${k};transform:scale(${.85+.15*k})`;scope(S,t)}
+ else if(S.k=='recap')[...$('big').querySelectorAll('li')].forEach((e,i)=>{const k=ez((t-.5-i*.42)/.5);e.style.cssText=`opacity:${k};transform:translateX(${(1-k)*40}px)`});
+ else{const wv=(x0,w,f,am,y,k)=>{const p=[];for(let i=0;i<=120*k;i++)p.push(`${(x0+i*w/120).toFixed(1)} ${(y+f(i/120-t*.35)*am).toFixed(1)}`);return p.length>1?'M'+p.join('L'):'M0 0'},a=u=>Math.sin(PI2*u*1.5),b=u=>Math.sin(PI2*u*5);
+  $('i0').style.strokeDasharray='1 1';$('i0').style.strokeDashoffset=1-ez((t-.4)/1.2);$('i1').setAttribute('d',wv(50,250,a,55,400,cl((t-1.2)/.8)));$('i2').setAttribute('d',wv(50,250,b,28,600,cl((t-1.4)/.8)));$('i3').setAttribute('d',wv(720,190,u=>-a(u)+.45*b(u),80,500,cl((t-2)/.9)));
+  $('big').querySelectorAll('text').forEach(e=>e.style.opacity=cl((t-1)/.4))}
+ const lim=S.xy?[0,3,6,S.xy]:S.cp.map((_,i)=>i*S.d/S.cp.length),i=lim.findLastIndex(x=>t>=x),u=t-lim[i],e=(lim[i+1]??S.d)-u-lim[i],sp=$('cp').firstElementChild,key=S.k+i;
+ if(sp.dataset.k!=key){sp.dataset.k=key;sp.innerHTML=h(S.cp[i])}const kc=Math.min(cl(u/.3),cl(e/.25));sp.style.cssText=`opacity:${kc};transform:translateY(${(1-ez(u/.3))*20}px)`;
+ $('pb').style.transform=`scaleX(${T/T0})`}
+const fit=()=>{const w=innerWidth>innerHeight,[a,b]=w?[1920,1080]:[1080,1920];$('st').className=(w?'wide':'')+(now&&!M[now.k]?' full':'');$('st').style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/a,innerHeight/b)})`};
+addEventListener('resize',fit);fit();
+let seek=false;const st=performance.now();const loop=()=>{if(!seek){frame((performance.now()-st)/1000);requestAnimationFrame(loop)}};loop();
+window.__seek=T=>{seek=true;frame(T)};window.__dur=T0;
+}
+</script></body></html>
