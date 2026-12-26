@@ -27,7 +27,7 @@ sub{font-size:.68em;line-height:0}
 #cp{grid-area:cp;display:flex;align-items:center;justify-content:center;text-align:center}
 #cp span{background:var(--ink);color:#fff;border-radius:18px;padding:14px 32px;font-size:44px;line-height:1.25;font-weight:600;max-width:940px;text-wrap:balance}.wide #cp span{max-width:1700px;font-size:40px}
 #cp .c1{all:unset;color:#ff8370}#cp .c3{all:unset;color:#8cc4ff}#cp .c2{all:unset;color:#cfa8ff}
-#pb{position:fixed;left:0;bottom:0;height:10px;background:var(--ink);width:100%;transform-origin:0 0}
+#sg{position:absolute;left:70px;bottom:20px;font-size:24px;line-height:1.1;opacity:.7}.wide #sg{left:64px;bottom:14px;font-size:21px}#pb{position:fixed;left:0;bottom:0;height:10px;background:var(--ink);width:100%;transform-origin:0 0}
 svg .wire,svg .body{stroke:currentColor;stroke-width:3;fill:none;stroke-linejoin:round;stroke-linecap:round}svg .body{fill:#fff}
 #sch{font:600 21px Barlow,sans-serif}#sch text,#os text{fill:currentColor}
 #big{grid-column:1/-1;grid-row:3/5;display:none;min-height:0}.wide #big{grid-row:3/4}
@@ -39,7 +39,7 @@ svg .wire,svg .body{stroke:currentColor;stroke-width:3;fill:none;stroke-linejoin
 <div id="st"><div id="hd"><span>Montages à ampli op</span><span id="nb"></span></div><div id="tt"></div>
 <div class="card" id="sc"><svg id="sch" viewBox="28 -10 550 355" role="img" aria-label="Schéma du montage"></svg><div id="rel"><div></div></div></div>
 <div class="card" id="os"><svg viewBox="0 0 940 520" role="img" aria-label="Courbes d'entrée et de sortie"></svg></div>
-<div class="card" id="big"></div><div id="cp"><span></span></div></div><div id="pb"></div>
+<div class="card" id="big"></div><div id="cp"><span></span></div><div id="sg">Palmino F. · IUT NFC Dpt Mesures Physiques</div></div><div id="pb"></div>
 <script>
 {
 const $=i=>document.getElementById(i),PI2=2*Math.PI;let iec=false;
