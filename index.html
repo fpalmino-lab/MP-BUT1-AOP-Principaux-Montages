@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>Montages à ampli op</title>
-<meta name="claude:search" content="Simulateur interactif en français des montages classiques à amplificateur opérationnel : suiveur, inverseur, non inverseur, sommateur, intégrateur, dérivateur, ampli op sans contre-réaction, comparateur à un seuil et à deux seuils (trigger de Schmitt). On voit ensemble le schéma et l'oscilloscope, et on règle le signal d'entrée et les composants. Fond jaune multimètre, écran d'oscilloscope sombre, fiche résumé illustrée et imprimable, pages « Principaux montages » et brochage d'un boîtier 8 pattes et caractéristiques du TL081.">
+<meta name="claude:search" content="Simulateur interactif en français des montages classiques à amplificateur opérationnel : suiveur, inverseur, non inverseur, sommateurs inverseur et non inverseur, intégrateur, dérivateur, ampli op sans contre-réaction, comparateur à un seuil et à deux seuils (trigger de Schmitt). On voit ensemble le schéma et l'oscilloscope, et on règle le signal d'entrée et les composants. Fond jaune multimètre, écran d'oscilloscope sombre, fiche résumé illustrée et imprimable, pages « Principaux montages » et brochage d'un boîtier 8 pattes et caractéristiques du TL081.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
 <style>
@@ -19,8 +19,8 @@ h2{font-size:21px;line-height:1.15;margin:0 0 10px;font-weight:700}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--c3);outline-offset:2px}
-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-nav button{min-height:44px;padding:6px 10px;border:2px solid var(--ink);background:none;border-radius:6px;font-weight:600;font-size:16px}
+nav{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
+nav button{min-height:44px;padding:6px 8px;border:2px solid var(--ink);background:none;border-radius:6px;font-weight:600;font-size:15px}
 nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:14px}
 .sheet{background:var(--sheet);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column}
@@ -118,6 +118,7 @@ h1,nav,.stage:not(.tlp),.lk{display:none!important}.vers{display:block!important
 </main>
 <section class="sum"><div class="w"><h2>Principaux montages</h2>
 <div id="fiche"></div>
+<p class="lk" style="margin-top:14px">Le sommateur de cette fiche est inverseur. Les simulations proposent aussi le <button class="link" data-m="sommateurni" data-top="1" style="font-size:inherit">sommateur non inverseur</button>.</p>
 <p class="lk"><button class="link" data-m="tl081" data-top="1">Voir aussi : brochage d’un boîtier 8 pattes et TL081</button></p>
 <p class="note">Modèle utilisé : ampli op idéal (gain infini, sauf dans le montage sans contre-réaction où A<sub>d</sub> est réglable ; courants d'entrée nuls) dont la sortie est limitée à ±V<sub>sat</sub>. La bande passante et la vitesse de balayage d'un composant réel ne sont pas simulées.</p>
 <p class="sig">Palmino F. · IUT NFC Dpt Mesures Physiques</p>
@@ -137,7 +138,7 @@ const volt=v=>Math.abs(v)<1e-7?'0 V':Math.abs(v)<.01?eng(v,'V'):n(Math.round(v*1
 const dec=(b,lo,hi)=>{const o=[];for(let e=lo;e<hi;e++)for(const x of b)o.push(+(x*10**e).toPrecision(3));o.push(10**hi);return o};
 const E12=[1,1.2,1.5,1.8,2.2,2.7,3.3,3.9,4.7,5.6,6.8,8.2],E6=[1,1.5,2.2,3.3,4.7,6.8];
 const L={R:dec(E12,3,6),r:dec(E12,1,4),C:dec(E6,-9,-6),A:dec([1,2,5],1,6),e:dec([1,2,5],-5,1),o:[...dec([1,2,5],-5,0).map(x=>-x).reverse(),0,...dec([1,2,5],-5,0)],f:[...dec([1,1.2,1.5,2,2.5,3,4,5,6,8],1,4),12000,15000,20000]};
-const PA={Ad:['A_d','A'],Ee:['Amplitude','e'],oe:['Composante continue','o'],R1:['R_1','R'],R2:['R_2','R'],R:['R','R'],C:['C','C'],r:['r','r'],Rg:['R_g','R'],Ru:['R_u','R'],Vref:['V_ref','V',-10,10,.1],Vsat:['V_sat','V',5,18,.5],
+const PA={Ad:['A_d','A'],Ee:['Amplitude','e'],oe:['Composante continue','o'],R1:['R_1','R'],R2:['R_2','R'],R3:['R_3','R'],R4:['R_4','R'],R:['R','R'],C:['C','C'],r:['r','r'],Rg:['R_g','R'],Ru:['R_u','R'],Vref:['V_ref','V',-10,10,.1],Vsat:['V_sat','V',5,18,.5],
 E:['Amplitude','V',0,15,.1],f:['Fréquence','f'],off:['Composante continue','V',-10,10,.1],E2:['Amplitude de v_2','V',0,15,.1],f2:['Fréquence de v_2','f'],off2:['Composante continue de v_2','V',-10,10,.1]};
 const show=(k,v)=>PA[k][1]=='A'?v.toLocaleString('fr-FR'):'Veo'.includes(PA[k][1])?volt(v):eng(v,{R:'Ω',r:'Ω',C:'F',f:'Hz'}[PA[k][1]]);
 /* ---------- montages ---------- */
@@ -159,11 +160,16 @@ noninverseur:{t:'Non inverseur',d:{...base,R1:10000,R2:22000},p:['R1','R2','Vsat
  why:'v_− = v_+ = v_e, et v_− est donnée par le pont diviseur R_1, R_2 alimenté par v_s. Le gain est toujours supérieur à 1.',
  reg:'Linéaire',use:'Amplifier sans charger la source : impédance d’entrée très grande.',
  try:[['Gain proche de 1',{R1:1000000,R2:1000,E:4,off:0}],['Écrêter la sortie',{R1:10000,R2:100000,E:2,off:0}]]},
-sommateur:{t:'Sommateur',d:{...base,w2:'tri',E2:1,f2:5000,off2:0,R1:10000,R2:10000,R:22000},p:['R1','R2','R','Vsat'],
+sommateur:{t:'Sommateur inverseur',d:{...base,w2:'tri',E2:1,f2:5000,off2:0,R1:10000,R2:10000,R:22000},p:['R1','R2','R','Vsat'],
  rel:()=>h('v_s = − R (')+fr(h('v_1'),h('R_1'))+'+'+fr(h('v_2'),h('R_2'))+')',num:s=>`v_s = −${n(s.R/s.R1)} v_1 − ${n(s.R/s.R2)} v_2`,
  why:'v_− = 0 : les courants v_1/R_1 et v_2/R_2 s’ajoutent au nœud d’entrée, et leur somme traverse R. Avec R_1 = R_2 = R, on obtient −(v_1 + v_2).',
  reg:'Linéaire',use:'Mélanger des signaux, ajouter une composante continue, réaliser un convertisseur numérique-analogique.',
  try:[['Ajouter une tension continue',{w:'sin',E:2,off:0,w2:'dc',off2:3,R1:10000,R2:10000,R:10000}],['Annuler deux signaux identiques',{w:'sin',E:3,f:1000,off:0,w2:'sin',E2:3,f2:1000,off2:0,R1:10000,R2:1000000,R:10000}],['Somme pondérée',{w:'carre',w2:'sin',E:2,E2:2,f:1000,f2:5000,off:0,off2:0,R1:10000,R2:47000,R:22000}]]},
+sommateurni:{t:'Sommateur non inverseur',d:{...base,E:1,w2:'dc',E2:1,f2:5000,off2:2,R1:10000,R2:10000,R3:10000,R4:10000},p:['R1','R2','R3','R4','Vsat'],
+ rel:()=>h('v_s = ( 1 + ')+fr(h('R_4'),h('R_3'))+') '+fr(h('R_2 v_1 + R_1 v_2'),h('R_1 + R_2')),num:s=>{const g=(1+s.R4/s.R3)/(s.R1+s.R2);return `v_s = ${n(g*s.R2)} v_1 + ${n(g*s.R1)} v_2`},
+ why:'Aucun courant n’entre sur l’entrée + : R_1 et R_2 y font la moyenne pondérée de v_1 et v_2. Le montage non inverseur R_3, R_4 l’amplifie ensuite. Avec R_1 = R_2 et R_3 = R_4, on obtient v_1 + v_2.',
+ reg:'Linéaire',use:'Additionner des signaux sans changer leur signe.',
+ try:[['Ajouter une tension continue',{w:'sin',E:1,off:0,w2:'dc',off2:2,R1:10000,R2:10000,R3:10000,R4:10000}],['Ajouter deux signaux',{w:'sin',E:2,f:1000,off:0,w2:'tri',E2:1,f2:5000,off2:0,R1:10000,R2:10000,R3:10000,R4:10000}],['Écrêter la sortie',{w:'sin',E:4,off:0,w2:'dc',off2:2,R1:10000,R2:10000,R3:10000,R4:47000}]]},
 integrateur:{t:'Intégrateur',d:{...base,w:'carre',R:10000,C:1e-8,R2:100000,par:true},p:['R','C','R2','Vsat'],
  rel:()=>h('v_s = −')+fr('1','RC')+h('∫ v_e dt'),
  num:s=>`1/(RC) = ${n(1/(s.R*s.C))} s⁻¹`+(s.par?`. Avec R_2, le montage intègre si f ≫ 1/(2πR_2\u200bC) = ${eng(1/(PI2*s.R2*s.C),'Hz')}.`:'. Le condensateur est déchargé à t = 0.'),
@@ -216,6 +222,7 @@ function sim(c,s,win,N=4000){const t=[],a=[],b=[],o=[],dt=win/N,S=s.Vsat;let u=0
   else if(c=='inverseur')v=clamp(-e*s.R2/s.R1,S);
   else if(c=='noninverseur')v=clamp(e*(1+s.R2/s.R1),S);
   else if(c=='sommateur'){x=wave(s.w2,s.E2,s.f2,s.off2,T);v=clamp(-s.R*(e/s.R1+x/s.R2),S)}
+  else if(c=='sommateurni'){x=wave(s.w2,s.E2,s.f2,s.off2,T);v=clamp((1+s.R4/s.R3)*(s.R2*e+s.R1*x)/(s.R1+s.R2),S)}
   else if(c=='boucleouverte')v=clamp(s.Ad*e,S);
   else if(P)v=P(T);
   else if(c=='integrateur'){v=clamp(-u,S);u=stepI(s,u,wave(s.w,s.E,s.f,s.off,T+dt/2),dt)[0]}
@@ -250,6 +257,7 @@ suiveur:s=>w('60 155','300 155')+w('300 205','270 205','270 262','440 262','440 
 inverseur:s=>w('60 155','300 155')+fbTop(65)+plusG()+out()+arrow(60,155,'c1','v_e')+Rh('R1',160,155,s)+Rh('R2',345,65,s)+amp('−'),
 noninverseur:s=>w('60 155','300 155')+w('300 205','260 205','260 316')+gnd(260,316)+w('260 252','440 252','440 180')+dot(260,252)+dot(440,180)+out()+arrow(60,155,'c1','v_e')+Rh('R2',350,252,s,32)+Rv('R1',260,288,s)+amp('+'),
 sommateur:s=>w('60 90','250 90','250 155')+w('115 155','300 155')+w('440 180','440 32','250 32','250 90')+dot(250,90)+dot(440,180)+dot(250,155)+plusG()+out()+arrow(60,90,'c1','v_1')+arrow(115,155,'c2','v_2')+Rh('R1',165,90,s)+Rh('R2',187,155,s)+Rh('R',345,32,s)+amp('−'),
+sommateurni:s=>w('60 90','250 90','250 155')+w('115 155','300 155')+dot(250,155)+w('300 205','275 205','275 316')+gnd(275,316)+w('275 252','440 252','440 180')+dot(275,252)+dot(440,180)+out()+arrow(60,90,'c1','v_1')+arrow(115,155,'c2','v_2')+Rh('R1',165,90,s)+Rh('R2',187,155,s)+Rv('R3',275,288,s)+Rh('R4',358,252,s,32)+amp('+'),
 integrateur:s=>w('60 155','300 155')+fbTop(94)+(s.par?w('250 94','250 32','440 32','440 94')+dot(250,94)+dot(440,94)+Rh('R2',345,32,s):'')+plusG()+out()+arrow(60,155,'c1','v_e')+Rh('R',160,155,s)+Ch(345,94,s)+amp('−'),
 derivateur:s=>w('60 155','300 155')+fbTop(65)+plusG()+out()+arrow(60,155,'c1','v_e')+(s.ser?Rh('r',115,155,s,-17,24)+Ch(200,155,s,36):Ch(160,155,s))+Rh('R',345,65,s)+amp('−'),
 boucleouverte:s=>w('60 155','300 155')+w('300 205','262 205','262 250')+gnd(262,250)+out()+arrow(60,155,'c1','v_e')+(lit?'':part('Ad',txt(346,262,lab('Ad',s))))+amp('+'),
@@ -259,8 +267,8 @@ comparateur2:s=>s.inv?w('60 155','300 155')+w('300 205','262 205','262 252')+w('
 };
 /* ---------- oscilloscope ---------- */
 const TB=dec([1,2,5],-6,0),VD=dec([1,2,5],-5,1);
-const chans=()=>{const s=S[cur];return cur=='sommateur'?[['v_1','c1','a',0],['v_2','c2','b',2],['v_s','c3','o',1]]:cur=='suiveur'&&s.cmp?[['v_e','c1','a',0],['v_s sans suiveur','c2','b',2],['v_s','c3','o',1]]:[['v_e','c1','a',0],['v_s','c3','o',1]]};
-const fs=()=>{const s=S[cur];return cur=='sommateur'?[s.w=='dc'?s.f2:s.f,s.w2=='dc'?s.f:s.f2]:[s.f]};
+const chans=()=>{const s=S[cur];return cur.startsWith('sommateur')?[['v_1','c1','a',0],['v_2','c2','b',2],['v_s','c3','o',1]]:cur=='suiveur'&&s.cmp?[['v_e','c1','a',0],['v_s sans suiveur','c2','b',2],['v_s','c3','o',1]]:[['v_e','c1','a',0],['v_s','c3','o',1]]};
+const fs=()=>{const s=S[cur];return cur.startsWith('sommateur')?[s.w=='dc'?s.f2:s.f,s.w2=='dc'?s.f:s.f2]:[s.f]};
 const tbs=()=>{const f=fs();return TB.filter(x=>10*x*Math.max(...f)<=81&&10*x*Math.min(...f)>=.1)};
 function scale(){const s=S[cur],v=V[cur],f=Math.min(...fs());let list=tbs();if(!list.length)list=[TB.find(x=>10*x*f>=1)];
  if(v.auto){const k=10*v.tb*f;if(!(k>=1.2&&k<=8)||!list.includes(v.tb))v.tb=list.find(x=>10*x*f>=1.9)||list.at(-1)}
@@ -296,7 +304,7 @@ const row=k=>{const [l,t,a,b,st]=PA[k],s=S[cur],li=L[t],q=li?[0,li.length-1,1,li
 const WV=[['sin','Sinus','M1 8C4-3 8-3 11 8S18 19 21 8'],['tri','Triangle','M1 8l5-7 10 14 5-7'],['carre','Carré','M1 8V1h10v14h10V8'],['dc','Continu','M1 8h20']];
 const seg=(key)=>`<div class="seg" role="group" aria-label="Forme du signal">${WV.map(([k,l,d])=>`<button id="${key}-${k}" data-set="${key}" data-v="${k}" aria-pressed="${S[cur][key]==k}"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2"/></svg> ${l}</button>`).join('')}</div>`;
 const chk=(k,l)=>`<label class="chk"><input type="checkbox" id="k-${k}" data-c="${k}" ${S[cur][k]?'checked':''}><span>${h(l)}</span></label>`;
-function controls(){const s=S[cur],m=M[cur],two=cur=='sommateur',bo=cur=='boucleouverte';
+function controls(){const s=S[cur],m=M[cur],two=cur.startsWith('sommateur'),bo=cur=='boucleouverte';
  $('sig').innerHTML=(two?`<p><b>${h('v_1')}</b></p>`:'')+seg('w')+(s.w=='dc'?'':row(bo?'Ee':'E')+row('f'))+row(bo?'oe':'off')+(two?`<p style="margin-top:14px"><b>${h('v_2')}</b></p>`+seg('w2')+(s.w2=='dc'?'':row('E2')+row('f2'))+row('off2'):'');
  $('cir').innerHTML=(cur.startsWith('comp')?`<div class="seg" role="group" aria-label="Variante">${[[false,'Non inverseur'],[true,'Inverseur']].map(([v,l])=>`<button id="inv-${v}" data-set="inv" data-v="${v}" aria-pressed="${s.inv==v}">${l}</button>`).join('')}</div>`:'')+
  (cur=='integrateur'?chk('par','R_2 en parallèle sur C'):cur=='derivateur'?chk('ser','r en série avec C'):'')+
@@ -344,7 +352,7 @@ const mini=(c,s)=>{const d=sim(c,s,2/s.f,500),mx=a=>Math.max(...a.map(Math.abs))
  const pl=(a,m,q,wd)=>`<path d="M${a.map((v,i)=>(i*.48).toFixed(1)+' '+(50-v/m*42).toFixed(1)).join('L')}" fill="none" stroke="var(--${q})" stroke-width="${wd}"/>`;
  return `<svg class="mini" viewBox="0 0 240 100" aria-hidden="true"><path d="M0 50H240" stroke="var(--rule)"/>${pl(d.a,k,'c1',3)}${c=='sommateur'?pl(d.b,k,'c2',1.6):''}${pl(d.o,big,'c3',2.4)}</svg>`};
 const fiche=()=>{lit=true;const card=c=>{const m=M[c],s=m.d;return `<article><h3><button data-m="${c}" data-top="1">${m.t}</button></h3><svg class="ms" viewBox="28 -12 550 357" aria-hidden="true">${DR[c](s)}</svg><div><div class="eq">${m.rel(s)}</div>${mini(c,s)}</div><p>${h(m.use)}</p></article>`};
- const g=(t,d,l)=>`<h3 class="grp">${t}</h3><p>${h(d)}</p><div class="cards">${l.map(card).join('')}</div>`,k=Object.keys(M);
+ const g=(t,d,l)=>`<h3 class="grp">${t}</h3><p>${h(d)}</p><div class="cards">${l.map(card).join('')}</div>`,k=Object.keys(M).filter(c=>c!='sommateurni');
  $('fiche').innerHTML=g('Avec contre-réaction','La sortie est reliée à l’entrée −. Tant que |v_s| < V_sat, l’ampli op est linéaire et v_+ = v_−.',k.slice(0,6))+
  g('Sans contre-réaction, ou avec réaction positive','Rien ne relie la sortie à l’entrée −. La sortie sature : v_s = +V_sat si v_+ > v_−, v_s = −V_sat si v_+ < v_−.',k.slice(6));lit=false};
 fiche();
