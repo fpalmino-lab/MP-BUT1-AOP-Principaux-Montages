@@ -73,10 +73,12 @@ thead th{border-bottom:2px solid}td b{font-weight:600}.pn{width:2.2em}
 @media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.pan{grid-template-columns:repeat(2,minmax(0,1fr))}#rel{grid-column:1/-1;grid-row:1}}
 @media(max-width:900px){.tlp .stage,.spec{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:639px){.spec table{font-size:14px}.stage,.pan{grid-template-columns:minmax(0,1fr)}nav{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:3px 16px}nav button{flex:none}
-.cards{grid-template-columns:minmax(0,1fr)}article .eq{font-size:15px}article{padding-inline:10px;gap:2px 8px}}
+.cards{grid-template-columns:minmax(0,1fr)}article .eq{font-size:15px}article{padding-inline:10px;gap:2px 8px}}.vers{display:none}
 @page{size:A4 landscape;margin:7mm}
-@media print{.tl .top{display:block;background:none;padding:0}.tl h1,.tl nav{display:none}.tl .stage.tlp{grid-template-columns:1fr 1.12fr}.tl .spec{grid-template-columns:1.5fr 1fr}.tl .sheet{border:1px solid #aaa}.tl .sheet svg{max-height:200px}.tl .spec{padding:8px 0 0;gap:20px;font-size:12px}.tl .spec table,.tl .sheet p,.tl .spec .note{font-size:11.5px}.tl .spec .note{display:block}.tl th,.tl td{padding-block:1.5px!important;line-height:1.25}.tl .spec li{margin-bottom:4px}.tl .spec .note{max-width:none;margin-top:4px}.tl h2{font-size:17px;margin-bottom:4px}.sum .sig{font-size:10px;margin-top:6px;color:#666}:root{color-scheme:light!important}.top,.pan,.note{display:none}body{font-size:12px;line-height:1.3;print-color-adjust:exact;-webkit-print-color-adjust:exact}.w{padding:0;max-width:none}.sum{background:none;padding:0}
-.sum h2{font-size:20px;margin:0;background:var(--field);padding:4px 10px}.sum h2::after{content:" : montages à ampli op"}.grp{font-size:14px;margin-top:6px}.sum p{margin:0}
+@media print{body{display:flex;flex-direction:column}.sum{order:1;display:block!important;break-after:page}.top{order:2;background:none;padding:0}main.tlp{order:3;display:block!important}.stage.tlp{display:grid!important;grid-template-columns:1fr 1.12fr}
+h1,nav,.stage:not(.tlp),.lk{display:none!important}.vers{display:block!important}.sheet{border:1px solid #aaa}.tlp .sheet svg{max-height:200px}.spec{padding:8px 0 0;gap:20px;font-size:12px;grid-template-columns:1.5fr 1fr}.spec table,.tlp .sheet p,.tlp table{font-size:11.5px}.spec .note{font-size:11.5px;display:block!important;max-width:none;margin-top:4px}.tlp th,.tlp td,.spec th,.spec td{padding-block:1.5px;line-height:1.25}.spec li{margin-bottom:4px}.tlp h2{font-size:17px;margin-bottom:4px}.spec .sig{font-size:10px;color:#666}
+.sum .sig{font-size:10px;margin-top:6px;color:#666}:root{color-scheme:light!important}.pan,.sum .note{display:none}body{font-size:12px;line-height:1.3;print-color-adjust:exact;-webkit-print-color-adjust:exact}.w{padding:0;max-width:none}.sum{background:none;padding:0}
+.sum h2,h2.vers{font-size:20px;margin:0 0 8px;background:var(--field);padding:4px 10px}.sum h2::after{content:" : montages à ampli op"}.grp{font-size:14px;margin-top:6px}.sum p{margin:0}
 .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}article{border:1px solid #aaa;padding:4px 8px;gap:0 8px;break-inside:avoid}article h3{font-size:13px}article h3 button{min-height:0;text-decoration:none}article p{font-size:12px}article .eq{font-size:14px;line-height:1.8}.mini{max-height:80px}.ms{max-height:150px}}
 </style></head><body>
 <header class="top"><div class="w">
@@ -88,7 +90,8 @@ thead th{border-bottom:2px solid}td b{font-weight:600}.pn{width:2.2em}
  <section class="scope" aria-label="Oscilloscope">
  <svg id="scr" viewBox="0 0 1000 600" role="img" aria-label="Écran de l'oscilloscope"></svg>
  <div class="chs" id="chs"></div><div class="read" id="read"></div></section>
-</div><div class="stage tlp">
+</div><h2 class="vers">Fiche résumé : brochage et TL081</h2>
+<div class="stage tlp">
  <section class="sheet"><h2>Boîtier 8 pattes, vu de dessus</h2>
  <svg id="dip" viewBox="-75 0 750 400" role="img" aria-label="Brochage du TL081 en boîtier DIP 8 : 1 offset, 2 entrée moins, 3 entrée plus, 4 VCC moins, 5 offset, 6 sortie, 7 VCC plus, 8 non connectée"></svg>
  <p>Encoche vers le haut, la broche 1 est en haut à gauche, souvent repérée par un point. On numérote en descendant à gauche, puis en remontant à droite.</p></section>
@@ -114,6 +117,7 @@ thead th{border-bottom:2px solid}td b{font-weight:600}.pn{width:2.2em}
 </main>
 <section class="sum"><div class="w"><h2>Fiche résumé</h2>
 <div id="fiche"></div>
+<p class="lk"><button class="link" data-m="tl081" data-top="1">Suite de la fiche : brochage d’un boîtier 8 pattes et TL081</button></p>
 <p class="note">Modèle utilisé : ampli op idéal (gain infini, sauf dans le montage sans contre-réaction où A<sub>d</sub> est réglable ; courants d'entrée nuls) dont la sortie est limitée à ±V<sub>sat</sub>. La bande passante et la vitesse de balayage d'un composant réel ne sont pas simulées.</p>
 <p class="sig">Palmino F. · IUT NFC Dpt Mesures Physiques</p>
 </div></section>
