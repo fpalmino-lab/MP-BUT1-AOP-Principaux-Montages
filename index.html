@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>Montages à ampli op</title>
-<meta name="claude:search" content="Simulateur interactif en français des montages classiques à amplificateur opérationnel : suiveur, inverseur, non inverseur, sommateur, intégrateur, dérivateur, ampli op sans contre-réaction, comparateur à un seuil et à deux seuils (trigger de Schmitt). On voit ensemble le schéma et l'oscilloscope, et on règle le signal d'entrée et les composants. Fond jaune multimètre, écran d'oscilloscope sombre, fiche résumé illustrée et imprimable, page de brochage d'un boîtier 8 pattes et caractéristiques du TL081.">
+<meta name="claude:search" content="Simulateur interactif en français des montages classiques à amplificateur opérationnel : suiveur, inverseur, non inverseur, sommateur, intégrateur, dérivateur, ampli op sans contre-réaction, comparateur à un seuil et à deux seuils (trigger de Schmitt). On voit ensemble le schéma et l'oscilloscope, et on règle le signal d'entrée et les composants. Fond jaune multimètre, écran d'oscilloscope sombre, fiche résumé illustrée et imprimable, pages « Principaux montages » et brochage d'un boîtier 8 pattes et caractéristiques du TL081.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
 <style>
@@ -62,8 +62,9 @@ article h3,article p{grid-column:1/-1}article p{margin:0;font-size:15px}article 
 article h3 button{border:0;background:none;padding:0;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px}.ms,.mini{width:100%;display:block}.ms{font-size:26px}
 .sig{color:var(--mut);font-size:14px;margin:14px 0 0;text-align:right}
 .note{color:var(--mut);font-size:15px;margin-top:16px;max-width:75ch}
+.hl{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-bottom:12px}.hl h1,.hl #doc{margin:0;padding:0}
+.mo .stage,.mo .pan,body:not(.mo) :is(#fiche,.sum h2,.lk){display:none}body:not(.mo) .sum{padding-block:4px 20px}
 .tl .stage:not(.tlp),.tl .pan,.tl .sum,body:not(.tl) .tlp{display:none}
-#n-tl081{border-style:dashed}
 .tlp .sheet{justify-content:flex-start}.tlp .sheet svg{flex:none;max-height:330px}.tlp .stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
 #dip{font:600 21px Barlow,sans-serif}#dip text{fill:currentColor}.tlp .sheet p{font-size:15px;margin:6px 0 0}
 table{border-collapse:collapse;width:100%}th{text-align:left;font-weight:600}th,td{padding:7px 12px 7px 0;border-bottom:1px solid var(--rule);vertical-align:top}
@@ -75,14 +76,14 @@ thead th{border-bottom:2px solid}td b{font-weight:600}.pn{width:2.2em}
 @media(max-width:639px){.spec table{font-size:14px}.stage,.pan{grid-template-columns:minmax(0,1fr)}nav{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:3px 16px}nav button{flex:none}
 .cards{grid-template-columns:minmax(0,1fr)}article .eq{font-size:15px}article{padding-inline:10px;gap:2px 8px}}.vers{display:none}
 @page{size:A4 landscape;margin:7mm}
-@media print{body{display:flex;flex-direction:column}.sum{order:1;display:block!important;break-after:page}.top{order:2;background:none;padding:0}main.tlp{order:3;display:block!important}.stage.tlp{display:grid!important;grid-template-columns:1fr 1.12fr}
+@media print{body{display:flex;flex-direction:column}#fiche,.sum h2{display:block!important}.sum{order:1;display:block!important;break-after:page}.top{order:2;background:none;padding:0}main.tlp{order:3;display:block!important}.stage.tlp{display:grid!important;grid-template-columns:1fr 1.12fr}
 h1,nav,.stage:not(.tlp),.lk{display:none!important}.vers{display:block!important}.sheet{border:1px solid #aaa}.tlp .sheet svg{max-height:200px}.spec{padding:8px 0 0;gap:20px;font-size:12px;grid-template-columns:1.5fr 1fr}.spec table,.tlp .sheet p,.tlp table{font-size:11.5px}.spec .note{font-size:11.5px;display:block!important;max-width:none;margin-top:4px}.tlp th,.tlp td,.spec th,.spec td{padding-block:1.5px;line-height:1.25}.spec li{margin-bottom:4px}.tlp h2{font-size:17px;margin-bottom:4px}.spec .sig{font-size:10px;color:#666}
 .sum .sig{font-size:10px;margin-top:6px;color:#666}:root{color-scheme:light!important}.pan,.sum .note{display:none}body{font-size:12px;line-height:1.3;print-color-adjust:exact;-webkit-print-color-adjust:exact}.w{padding:0;max-width:none}.sum{background:none;padding:0}
-.sum h2,h2.vers{font-size:20px;margin:0 0 8px;background:var(--field);padding:4px 10px}.sum h2::after{content:" : montages à ampli op"}.grp{font-size:14px;margin-top:6px}.sum p{margin:0}
+.sum h2,h2.vers{font-size:20px;margin:0 0 8px;background:var(--field);padding:4px 10px}.sum h2{text-transform:lowercase}.sum h2::before{content:"Fiche résumé : ";text-transform:none}.grp{font-size:14px;margin-top:6px}.sum p{margin:0}
 .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}article{border:1px solid #aaa;padding:4px 8px;gap:0 8px;break-inside:avoid}article h3{font-size:13px}article h3 button{min-height:0;text-decoration:none}article p{font-size:12px}article .eq{font-size:14px;line-height:1.8}.mini{max-height:80px}.ms{max-height:150px}}
 </style></head><body>
 <header class="top"><div class="w">
-<h1>Montages à ampli op</h1>
+<div class="hl"><h1>Montages à ampli op</h1><nav id="doc" aria-label="Fiches"></nav></div>
 <nav id="nav" aria-label="Choix du montage"></nav>
 <div class="stage">
  <section class="sheet"><div class="hd"><h2 id="ttl">Schéma</h2><button class="link" id="sym"></button></div>
@@ -115,9 +116,9 @@ h1,nav,.stage:not(.tlp),.lk{display:none!important}.vers{display:block!important
  <section><h2>Circuit</h2><div id="cir"></div><button class="link" id="rst">Rétablir les valeurs de départ</button></section>
  <section id="rel"><h2>Relation</h2><div id="info"></div></section>
 </main>
-<section class="sum"><div class="w"><h2>Fiche résumé</h2>
+<section class="sum"><div class="w"><h2>Principaux montages</h2>
 <div id="fiche"></div>
-<p class="lk"><button class="link" data-m="tl081" data-top="1">Suite de la fiche : brochage d’un boîtier 8 pattes et TL081</button></p>
+<p class="lk"><button class="link" data-m="tl081" data-top="1">Voir aussi : brochage d’un boîtier 8 pattes et TL081</button></p>
 <p class="note">Modèle utilisé : ampli op idéal (gain infini, sauf dans le montage sans contre-réaction où A<sub>d</sub> est réglable ; courants d'entrée nuls) dont la sortie est limitée à ±V<sub>sat</sub>. La bande passante et la vitesse de balayage d'un composant réel ne sont pas simulées.</p>
 <p class="sig">Palmino F. · IUT NFC Dpt Mesures Physiques</p>
 </div></section>
@@ -305,7 +306,7 @@ function info(){const s=S[cur],m=M[cur],cmp=cur.startsWith('comp');const mx=Math
  else{t=sat?`La sortie sature à ±${volt(s.Vsat)} : la relation n’est plus valable pendant ces instants.`:'Fonctionnement linéaire : la sortie ne sature pas.';if(cur=='boucleouverte'&&sat)t='La sortie sature à ±'+volt(s.Vsat)+' : sans contre-réaction, v_e est bien trop grande.';bad=sat}
  $('info').innerHTML=`<div class="eq">${m.rel(s)}</div><p>${h(m.num(s))}</p><p class="st ${bad?'bad':''}" role="status">${bad?h(t).replace(/class="c\d"/g,''):h(t)}</p><p>${h(m.why)}</p><p style="margin:14px 0 0"><b>À essayer</b></p><div class="try">${m.try.map(([l],i)=>`<button id="try${i}" data-try="${i}">${h(l)}</button>`).join('')}</div>`}
 /* ---------- brochage et caractéristiques ---------- */
-let tl=false;
+let pg='';const DOC={montages:'Principaux montages',tl081:'Brochage et TL081'};
 const PIN=[['Offset N1','Rien, sauf réglage de l’offset',0],['Entrée −','Entrée inverseuse du montage',1],['Entrée +','Entrée non inverseuse du montage',1],['V_CC−','Alimentation négative, −15 V',2],['Offset N2','Rien, sauf réglage de l’offset',0],['Sortie','Sortie du montage, v_s',3],['V_CC+','Alimentation positive, +15 V',2],['NC','Rien (non connectée)',0]];
 $('pins').innerHTML=PIN.map(([a,b],i)=>`<tr><td class="pn"><b>${i+1}</b></td><td><b>${h(a.replace(/^V_CC/,'V_CC '))}</b></td><td>${h(b)}</td></tr>`).join('');
 $('dip').innerHTML='<rect class="body" x="190" y="20" width="220" height="360" rx="8" style="fill:#2c2d30"/><path d="M275 20a25 25 0 0 0 50 0" fill="var(--sheet)" stroke="currentColor" stroke-width="2.4"/><circle cx="215" cy="46" r="8" fill="#f1f1ee"/>'+
@@ -314,12 +315,13 @@ $('dip').innerHTML='<rect class="body" x="190" y="20" width="220" height="360" r
  '<g fill="none" stroke="#f1f1ee" stroke-width="2.6" stroke-linejoin="round"><path d="M252 150V270L352 210Z"/><path d="M190 160h30v22h32M190 240h30v-2h32M352 210h22v30h36"/></g><g style="color:#f1f1ee"><text x="266" y="190" text-anchor="middle">−</text><text x="266" y="245" text-anchor="middle">+</text><text x="300" y="350" text-anchor="middle" font-size="26">TL081</text></g>';
 $('specs').innerHTML=[['Alimentation maximale','±18 V','42 V au total (±21 V)'],['Produit gain-bande','4 MHz','5,25 MHz'],['Vitesse de balayage','16 V/µs (min. 8)','20 V/µs (min. 8)'],['Gain en boucle ouverte A_d','200 000','200 000'],['Tension de décalage (offset)','3 mV (max. 10)','3 mV (max. 10)'],['Courant de polarisation','20 pA (max. 400)','65 pA (max. 200)'],['Résistance d’entrée','10¹² Ω','10¹² Ω'],['Sortie max. sur 10 kΩ','±13,5 V (min. ±12)','±13,5 V (min. ±12)'],['Réjection de mode commun','86 dB','100 dB'],['Courant de court-circuit','40 mA','non précisé'],['Bruit à 1 kHz','15 nV/√Hz','37 nV/√Hz'],['Consommation à vide','1,4 mA (max. 2,5)','1,4 mA (max. 2,5)'],['Température d’utilisation','0 à 70 °C','0 à 70 °C'],['Broches 1 et 5','réglage d’offset possible','ne rien relier']].map(l=>'<tr>'+l.map((c,i)=>i?`<td>${h(c)}</td>`:`<th>${h(c)}</th>`).join('')+'</tr>').join('');
 /* ---------- affichage ---------- */
-function draw(full){document.body.classList.toggle('tl',tl);const s=S[cur];scale();if(full){controls();$('ttl').textContent=M[cur].t;$('sym').textContent=iec?'Symbole triangle':'Symbole rectangle';
-  $('nav').innerHTML=Object.keys(M).map(c=>`<button id="n-${c}" data-m="${c}" aria-pressed="${c==cur&&!tl}">${M[c].t}</button>`).join('')+`<button id="n-tl081" data-m="tl081" aria-pressed="${tl}">Brochage et TL081</button>`}
+function draw(full){document.body.className={montages:'mo',tl081:'tl'}[pg]||'';const s=S[cur];scale();if(full){controls();$('ttl').textContent=M[cur].t;$('sym').textContent=iec?'Symbole triangle':'Symbole rectangle';
+  $('nav').innerHTML=Object.keys(M).map(c=>`<button id="n-${c}" data-m="${c}" aria-pressed="${c==cur&&!pg}">${M[c].t}</button>`).join('');
+  $('doc').innerHTML=Object.entries(DOC).map(([c,t])=>`<button id="n-${c}" data-m="${c}" aria-pressed="${c==pg}">${t}</button>`).join('')}
  $('sch').innerHTML=DR[cur](s);chbar();screen();info();
  try{localStorage.setItem(KEY,JSON.stringify(pack()))}catch(e){}hot?.snapshot?.(pack)}
 const keep=fn=>{const id=document.activeElement?.id;fn();if(id&&$(id)&&document.activeElement!=$(id))$(id).focus({preventScroll:true})};
-const go=(c,top)=>{tl=c=='tl081';if(!tl)cur=c;pt=null;if(location.hash!='#'+c)history.replaceState(null,'','#'+c);keep(()=>draw(1));if(top)scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+const go=(c,top)=>{pg=DOC[c]?c:'';if(!pg)cur=c;pt=null;if(location.hash!='#'+c)history.replaceState(null,'','#'+c);keep(()=>draw(1));if(top)scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 const rescale=()=>{if(V[cur].auto){V[cur].tb=0;V[cur].vd=[0,0,0]}};
 document.addEventListener('input',e=>{const el=e.target,s=S[cur],k=el.dataset.p;if(k){const li=L[PA[k][1]];s[k]=li?li[+el.value]:+el.value;$('v-'+k).textContent=show(k,s[k]);el.setAttribute('aria-valuetext',show(k,s[k]));draw();mark(k)}});
 document.addEventListener('change',e=>{const el=e.target,v=V[cur];if(el.dataset.c){S[cur][el.dataset.c]=el.checked;rescale();keep(()=>draw(1))}
@@ -336,7 +338,7 @@ document.addEventListener('focusin',e=>mark(e.target.dataset?.p));
 document.addEventListener('focusout',()=>mark());
 for(const ev of['pointermove','pointerdown'])$('scr').addEventListener(ev,e=>{if(S[cur].xy)return;const r=$('scr').getBoundingClientRect();pt=Math.max(0,Math.min(1,(e.clientX-r.left-3)/(r.width-6)));screen()});
 $('scr').addEventListener('pointerleave',()=>{pt=null;screen()});
-addEventListener('hashchange',()=>{const c=location.hash.slice(1);if(c=='tl081'?!tl:M[c]&&(tl||c!=cur))go(c)});
+addEventListener('hashchange',()=>{const c=location.hash.slice(1);if(DOC[c]?c!=pg:M[c]&&(pg||c!=cur))go(c)});
 /* ---------- fiche résumé ---------- */
 const mini=(c,s)=>{const d=sim(c,s,2/s.f,500),mx=a=>Math.max(...a.map(Math.abs)),big=Math.max(mx(d.a),mx(d.o)),k=big;
  const pl=(a,m,q,wd)=>`<path d="M${a.map((v,i)=>(i*.48).toFixed(1)+' '+(50-v/m*42).toFixed(1)).join('L')}" fill="none" stroke="var(--${q})" stroke-width="${wd}"/>`;
@@ -346,7 +348,7 @@ const fiche=()=>{lit=true;const card=c=>{const m=M[c],s=m.d;return `<article><h3
  $('fiche').innerHTML=g('Avec contre-réaction','La sortie est reliée à l’entrée −. Tant que |v_s| < V_sat, l’ampli op est linéaire et v_+ = v_−.',k.slice(0,6))+
  g('Sans contre-réaction, ou avec réaction positive','Rien ne relie la sortie à l’entrée −. La sortie sature : v_s = +V_sat si v_+ > v_−, v_s = −V_sat si v_+ < v_−.',k.slice(6));lit=false};
 fiche();
-const start=d=>{try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}load(d);const c=location.hash.slice(1);if(M[c])cur=c;tl=c=='tl081';fiche();draw(1)};
+const start=d=>{try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}load(d);const c=location.hash.slice(1);if(M[c])cur=c;pg=DOC[c]?c:'';fiche();draw(1)};
 window.__t={sim,M,seuils};
 hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data);
 }
